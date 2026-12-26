@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>takeiteasy — Pass good things on, for free</title>
+  <link rel="icon" type="image/png" href="assets/item-1.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            cream: '#FAF8F4',
+            sand: '#F2EFE9',
+            sage: {
+              DEFAULT: '#2F5D50',
+              dark: '#23473D',
+              soft: '#E6EFEA',
+              muted: '#4C7A6B',
+            },
+            terra: {
+              DEFAULT: '#C86D51',
+              soft: '#F9ECE7',
+            },
+            ink: '#1F2421',
+            stoneText: '#5F6660',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #FAF8F4;
+      color: #1F2421;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .modal-backdrop {
+      background: rgba(31, 36, 33, 0.45);
+      backdrop-filter: blur(4px);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -12px rgba(47, 93, 80, 0.16);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.28s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-black/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button id="brandBtn" type="button" class="flex items-center gap-2 shrink-0 group focus:outline-none">
+        <img src="assets/item-1.png" alt="takeiteasy logo" class="w-9 h-9 rounded-xl shadow-sm object-contain group-hover:scale-105 transition-transform" />
+        <span class="text-xl font-bold tracking-tight text-ink">take<span class="text-sage">it</span>easy</span>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-1 bg-sand/80 p-1 rounded-full" aria-label="Primary">
+        <button type="button" data-nav="discover" class="nav-tab px-4 py-1.5 rounded-full text-sm font-medium transition-all bg-white text-ink shadow-sm">Discover</button>
+        <button type="button" data-nav="community" class="nav-tab px-4 py-1.5 rounded-full text-sm font-medium transition-all text-stoneText hover:text-ink">Community</button>
+        <button type="button" data-nav="activity" class="nav-tab px-4 py-1.5 rounded-full text-sm font-medium transition-all text-stoneText hover:text-ink">My Activity</button>
+        <button type="button" data-nav="impact" class="nav-tab px-4 py-1.5 rounded-full text-sm font-medium transition-all text-stoneText hover:text-ink">Impact</button>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openChatBtn" type="button" class="relative p-2.5 rounded-full bg-white border border-black/5 text-ink hover:bg-sand transition-colors" aria-label="Open messages">
+          <i data-lucide="message-circle" class="w-5 h-5"></i>
+          <span id="chatUnreadBadge" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-terra text-white text-[10px] font-bold flex items-center justify-center">2</span>
+        </button>
+        <button id="openGiveBtn" type="button" class="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-sage hover:bg-sage-dark text-white text-sm font-semibold shadow-sm transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Give an item</span>
+          <span class="sm:hidden">Give</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div class="md:hidden border-t border-black/5 bg-cream/95 px-2 py-1.5 flex items-center justify-around gap-1">
+      <button type="button" data-nav="discover" class="nav-tab-mobile flex-1 py-1.5 rounded-xl text-xs font-medium bg-sage-soft text-sage">Discover</button>
+      <button type="button" data-nav="community" class="nav-tab-mobile flex-1 py-1.5 rounded-xl text-xs font-medium text-stoneText">Community</button>
+      <button type="button" data-nav="activity" class="nav-tab-mobile flex-1 py-1.5 rounded-xl text-xs font-medium text-stoneText">Activity</button>
+      <button type="button" data-nav="impact" class="nav-tab-mobile flex-1 py-1.5 rounded-xl text-xs font-medium text-stoneText">Impact</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+
+    <!-- DISCOVER VIEW -->
+    <section id="view-discover" class="view-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- Hero Banner -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-white rounded-3xl p-6 sm:p-8 lg:p-10 border border-black/5 shadow-sm mb-8 overflow-hidden">
+        <div class="lg:col-span-6 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage-soft text-sage text-xs font-semibold">
+            <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
+            <span>Free neighbourhood sharing · Zero money involved</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-ink leading-[1.12]">
+            Give what you don’t need, to someone who does.
+          </h1>
+          <p class="text-base sm:text-lg text-stoneText max-w-xl leading-relaxed">
+            No buying, no selling, no bargaining. Pass unused books, furniture, cycles, and everyday essentials to neighbours nearby with <strong>takeiteasy</strong>.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button id="heroGiveBtn" type="button" class="px-5 py-3 rounded-full bg-sage hover:bg-sage-dark text-white text-sm font-semibold shadow-sm transition-colors flex items-center gap-2">
+              <i data-lucide="gift" class="w-4 h-4"></i>
+              Give something away
+            </button>
+            <button id="heroBrowseBtn" type="button" class="px-5 py-3 rounded-full bg-sand hover:bg-[#E7E2D9] text-ink text-sm font-semibold transition-colors">
+              Browse free items
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-4 pt-3 border-t border-black/5 max-w-md">
+            <div>
+              <p id="heroStatItems" class="text-xl font-bold text-ink">8</p>
+              <p class="text-xs text-stoneText">Free right now</p>
+            </div>
+            <div>
+              <p id="heroStatCo2" class="text-xl font-bold text-sage">142 kg</p>
+              <p class="text-xs text-stoneText">CO₂ saved</p>
+            </div>
+            <div>
+              <p id="heroStatKarma" class="text-xl font-bold text-terra">120</p>
+              <p class="text-xs text-stoneText">Your karma</p>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-6">
+          <div class="relative rounded-2xl overflow-hidden aspect-[16/10] bg-sand shadow-inner">
+            <img src="assets/item-2.jpg" alt="Warm sunlit Bengaluru living room corner with books, teapot, and plant ready to share" class="w-full h-full object-cover" />
+            <div class="absolute bottom-3 left-3 right-3 sm:right-auto bg-white/95 backdrop-blur-sm rounded-2xl px-4 py-2.5 shadow-sm flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-sage-soft text-sage flex items-center justify-center shrink-0">
+                <i data-lucide="leaf" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-ink">Every share saves waste</p>
+                <p class="text-[11px] text-stoneText">Track your personal CO₂ footprint automatically</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How it works mini strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div class="bg-sand/70 rounded-2xl p-4 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-full bg-white text-sage font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">1</div>
+          <div>
+            <p class="text-sm font-semibold text-ink">List in seconds</p>
+            <p class="text-xs text-stoneText mt-0.5">Snap a photo, pick a pickup window, and share for free.</p>
+          </div>
+        </div>
+        <div class="bg-sand/70 rounded-2xl p-4 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-full bg-white text-sage font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">2</div>
+          <div>
+            <p class="text-sm font-semibold text-ink">Share your intent</p>
+            <p class="text-xs text-stoneText mt-0.5">Requesters add a short note on how they’ll use or repurpose it.</p>
+          </div>
+        </div>
+        <div class="bg-sand/70 rounded-2xl p-4 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-full bg-white text-sage font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">3</div>
+          <div>
+            <p class="text-sm font-semibold text-ink">Hand over locally</p>
+            <p class="text-xs text-stoneText mt-0.5">Coordinate pickup in private chat—no public phone numbers.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Search Bar -->
+      <div id="catalogAnchor" class="bg-white rounded-2xl p-4 border border-black/5 shadow-sm mb-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-5 relative">
+            <i data-lucide="search" class="w-4 h-4 text-stoneText absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Search books, chair, cycle, Indiranagar..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-sand/70 border border-transparent focus:border-sage focus:bg-white focus:outline-none text-sm transition-colors" />
+          </div>
+          <div class="sm:col-span-3">
+            <select id="areaFilter" aria-label="Filter by neighborhood" class="w-full px-3.5 py-2.5 rounded-xl bg-sand/70 border border-transparent focus:border-sage focus:bg-white focus:outline-none text-sm text-ink">
+              <option value="All">All Bengaluru</option>
+              <option value="Indiranagar">Indiranagar</option>
+              <option value="Koramangala">Koramangala</option>
+              <option value="Jayanagar">Jayanagar</option>
+              <option value="HSR Layout">HSR Layout</option>
+              <option value="Whitefield">Whitefield</option>
+              <option value="Malleswaram">Malleswaram</option>
+              <option value="JP Nagar">JP Nagar</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <select id="sortFilter" aria-label="Sort items" class="w-full px-3.5 py-2.5 rounded-xl bg-sand/70 border border-transparent focus:border-sage focus:bg-white focus:outline-none text-sm text-ink">
+              <option value="newest">Newest</option>
+              <option value="urgent">Urgent first</option>
+              <option value="co2">Highest CO₂ saved</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <button id="urgentToggle" type="button" class="w-full h-full px-3 py-2.5 rounded-xl border border-black/10 bg-white text-sm font-medium text-ink hover:bg-terra-soft hover:border-terra/30 transition-colors flex items-center justify-center gap-1.5">
+              <i data-lucide="zap" class="w-4 h-4 text-terra"></i>
+              <span>Urgent</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Pills -->
+        <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <!-- Results Count -->
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-ink">Available near you</h2>
+        <p id="resultsCount" class="text-sm text-stoneText">8 items</p>
+      </div>
+
+      <!-- Items Grid -->
+      <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-16 bg-white rounded-3xl border border-black/5">
+        <div class="w-12 h-12 rounded-2xl bg-sand text-stoneText flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="package-search" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-semibold text-ink">No matching items found</h3>
+        <p class="text-sm text-stoneText mt-1">Try another neighborhood, category, or clear your filters.</p>
+        <button id="clearFiltersBtn" type="button" class="mt-4 px-5 py-2 rounded-full bg-sage text-white text-sm font-semibold hover:bg-sage-dark transition-colors">Clear filters</button>
+      </div>
+    </section>
+
+    <!-- COMMUNITY VIEW -->
+    <section id="view-community" class="view-section hidden max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="mb-6">
+        <h1 class="text-2xl sm:text-3xl font-bold text-ink">Community Stories</h1>
+        <p class="text-sm text-stoneText mt-1">Little thank-yous and second lives shared across Bengaluru neighbourhoods. <span class="italic">(Includes sample community posts)</span></p>
+      </div>
+
+      <!-- Share a gratitude story -->
+      <form id="storyForm" class="bg-white rounded-2xl p-5 border border-black/5 shadow-sm mb-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-ink">Share a gratitude note</h2>
+          <span class="text-xs text-sage font-medium">+15 karma</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="storyItemInput" type="text" required placeholder="What item did you pass on or receive?" class="px-3.5 py-2 rounded-xl bg-sand/70 border border-transparent focus:border-sage focus:bg-white focus:outline-none text-sm" />
+          <input id="storyAreaInput" type="text" required placeholder="Neighbourhood (e.g. Jayanagar)" class="px-3.5 py-2 rounded-xl bg-sand/70 border border-transparent focus:border-sage focus:bg-white focus:outline-none text-sm" />
+        </div>
+        <textarea id="storyTextInput" rows="2" required placeholder="Thank a neighbour or share how the item got a second life..." class="w-full px-3.5 py-2 rounded-xl bg-sand/70 border border-transparent focus:border-sage focus:bg-white focus:outline-none text-sm resize-none"></textarea>
+        <div class="flex justify-end">
+          <button type="submit" class="px-5 py-2 rounded-full bg-sage hover:bg-sage-dark text-white text-sm font-semibold transition-colors">Post story</button>
+        </div>
+      </form>
+
+      <div id="storiesList" class="space-y-4"></div>
+    </section>
+
+    <!-- MY ACTIVITY VIEW -->
+    <section id="view-activity" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-ink">My Activity</h1>
+          <p class="text-sm text-stoneText mt-1">Manage the items you’re giving away, your requests, and saved finds.</p>
+        </div>
+        <div class="inline-flex bg-sand p-1 rounded-full self-start">
+          <button type="button" data-acttab="listings" class="act-tab px-4 py-1.5 rounded-full text-sm font-medium bg-white text-ink shadow-sm">My Listings</button>
+          <button type="button" data-acttab="requests" class="act-tab px-4 py-1.5 rounded-full text-sm font-medium text-stoneText">My Requests</button>
+          <button type="button" data-acttab="saved" class="act-tab px-4 py-1.5 rounded-full text-sm font-medium text-stoneText">Saved</button>
+        </div>
+      </div>
+
+      <div id="activityContent"></div>
+    </section>
+
+    <!-- IMPACT VIEW -->
+    <section id="view-impact" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="mb-6">
+        <h1 class="text-2xl sm:text-3xl font-bold text-ink">Your Footprint &amp; Karma</h1>
+        <p class="text-sm text-stoneText mt-1">Every item you pass on keeps usable goods out of landfills and avoids new manufacturing emissions. <span class="italic">(Illustrative estimates based on sample community data + your actions)</span></p>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-2xl p-5 border border-black/5 shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-sage-soft text-sage flex items-center justify-center mb-3"><i data-lucide="cloud-off" class="w-5 h-5"></i></div>
+          <p id="impactTotalCo2" class="text-2xl font-bold text-ink">142 kg</p>
+          <p class="text-xs text-stoneText mt-0.5">Estimated CO₂ avoided</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-black/5 shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-terra-soft text-terra flex items-center justify-center mb-3"><i data-lucide="repeat" class="w-5 h-5"></i></div>
+          <p id="impactItemsShared" class="text-2xl font-bold text-ink">14</p>
+          <p class="text-xs text-stoneText mt-0.5">Items passed on</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-black/5 shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-3"><i data-lucide="sparkles" class="w-5 h-5"></i></div>
+          <p id="impactKarma" class="text-2xl font-bold text-ink">120</p>
+          <p class="text-xs text-stoneText mt-0.5">Karma points</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-black/5 shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-3"><i data-lucide="users" class="w-5 h-5"></i></div>
+          <p id="impactNeighbors" class="text-2xl font-bold text-ink">7</p>
+          <p class="text-xs text-stoneText mt-0.5">Active neighbourhoods</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Chart -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-black/5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-ink">CO₂ avoided by category (kg)</h2>
+            <span class="text-xs text-stoneText">Live demo totals</span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="impactChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Badges -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-black/5 shadow-sm">
+          <h2 class="text-base font-bold text-ink mb-4">Community Badges</h2>
+          <div id="badgesList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-black/5 bg-sand/50 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stoneText">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-ink">take<span class="text-sage">it</span>easy</span>
+        <span>·</span>
+        <span>Built for calm, zero-waste neighbourhood sharing.</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button id="footerSafetyBtn" type="button" class="hover:text-ink underline-offset-2 hover:underline">Safety &amp; Guidelines</button>
+        <button id="footerResetBtn" type="button" class="hover:text-ink underline-offset-2 hover:underline">Reset demo data</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ITEM DETAIL & REQUEST MODAL -->
+  <div id="itemModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-fade-up relative">
+      <button id="closeItemModal" type="button" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-sand text-ink flex items-center justify-center shadow-sm" aria-label="Close">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div id="itemModalBody"></div>
+    </div>
+  </div>
+
+  <!-- GIVE AN ITEM MODAL -->
+  <div id="giveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-fade-up p-6 sm:p-7 relative">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="text-xl font-bold text-ink">Give an item away</h2>
+          <p class="text-xs text-stoneText mt-0.5">Always free. List in under a minute and earn +50 karma.</p>
+        </div>
+        <button id="closeGiveModal" type="button" class="w-9 h-9 rounded-full hover:bg-sand flex items-center justify-center text-ink" aria-label="Close">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="giveForm" class="space-y-4">
+        <div>
+          <label for="giveTitle" class="block text-xs font-semibold text-ink mb-1">Item name *</label>
+          <input id="giveTitle" type="text" required placeholder="e.g., Study table, set of 5 novels, kettle" class="w-full px-3.5 py-2.5 rounded-xl bg-sand/70 border border-transparent focus:border-sage focus:bg-white focus:outline-none text-sm" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="giveCategory" class="block text-xs font-semibold text-ink mb-1">Category *</label>
+            <select id="giveCategory" required class="w-full px-3.5 py-2.5 rounded-xl bg-sand/70 border border-transparent focus:border-sage focus:bg-white focus:outline-none text-sm">
+              <option value="Furniture">Furniture</option>
+              <option value="Books">Books</option>
+              <option value="Cycles">Cycles</option>
+              <option value="Kitchen">Kitchen</option>
+              <option value="Music">Music</option>
+              <option value="Lighting">Lighting</option>
+              <option value="Plants">Plants</option>
+              <option value="Toys">Toys</option>
+            </select>
+          </div>
+          <div>
+            <label for="giveCondition" class="block text-xs font-semibold text-ink mb-1">Condition *</label>
+            <select id="giveCondition" required class="w-full px-3.5 py-2.5 rounded-xl bg-sand/70 border border-transparent focus:border-sage focus:bg-white focus:outline-none text-sm">
+              <option value="Like new">Like new</option>
+              <option value="Gently used">Gently used</option>
+              <option value="Well loved">Well loved</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="giveArea" class="block text-xs font-semibold text-ink mb-1">Neighbourhood *</label>
+            <select id="giveArea" required class="w-full px-3.5 py-2.5 rounded-xl bg-sand/70 border border-transparent focus:border-sage focus:bg-white focus:outline-none text-sm">
+              <option value="Indiranagar">Indiranagar</option>
+              <option value="Koramangala">Koramangala</option>
+              <option value="Jayanagar">Jayanagar</option>
+              <option value="HSR Layout">HSR Layout</option>
+              <option value="Whitefield">Whitefield</option>
+              <option value="Malleswaram">Malleswaram</option>
+              <option value="JP Nagar">JP Nagar</option>
+            </select>
+          </div>
+          <div>
+            <label for="givePickup" class="block text-xs font-semibold text-ink mb-1">Preferred pickup slot *</label>
+            <input id="givePickup" type="text" required placeholder="e.g., Weekends 10am–1pm" class="w-full px-3.5 py-2.5 rounded-xl bg-sand/70 border border-transparent focus:border-sage focus:bg-white focus:outline-none text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label for="giveDesc" class="block text-xs font-semibold text-ink mb-1">Short description *</label>
+          <textarea id="giveDesc" rows="3" required placeholder="Share dimensions, minor quirks, or why you’re passing it on..." class="w-full px-3.5 py-2.5 rounded-xl bg-sand/70 border border-transparent focus:border-sage focus:bg-white focus:outline-none text-sm resize-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-1">Photo (upload or use default)</label>
+          <div class="flex items-center gap-3">
+            <label class="cursor-pointer px-4 py-2 rounded-xl bg-sand hover:bg-[#E7E2D9] text-xs font-semibold text-ink flex items-center gap-1.5 transition-colors">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              Choose image
+              <input id="givePhotoInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <span id="givePhotoName" class="text-xs text-stoneText truncate">Uses matching category photo if none selected</span>
+          </div>
+          <img id="givePhotoPreview" src="" alt="Upload preview" class="hidden mt-3 w-full h-36 object-cover rounded-xl border border-black/5" />
+        </div>
+
+        <label class="flex items-center gap-2.5 cursor-pointer bg-terra-soft/70 px-3.5 py-2.5 rounded-xl">
+          <input id="giveUrgent" type="checkbox" class="rounded accent-terra w-4 h-4" />
+          <div>
+            <p class="text-xs font-semibold text-ink">Urgent giveaway</p>
+            <p class="text-[11px] text-stoneText">Moving out or need this cleared within 48 hours</p>
+          </div>
+        </label>
+
+        <div class="flex items-center justify-between pt-2 border-t border-black/5">
+          <div class="flex items-center gap-1.5 text-xs font-medium text-sage">
+            <i data-lucide="leaf" class="w-4 h-4"></i>
+            <span>Est. CO₂ saved: <strong id="giveCo2Preview">24 kg</strong></span>
+          </div>
+          <button type="submit" class="px-6 py-2.5 rounded-full bg-sage hover:bg-sage-dark text-white text-sm font-semibold shadow-sm transition-colors">Publish for free</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CHAT DRAWER -->
+  <div id="chatDrawer" class="hidden fixed inset-0 z-50 flex justify-end modal-backdrop">
+    <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col animate-fade-up">
+      <div class="px-5 py-4 border-b border-black/5 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-ink">Messages</h2>
+          <p class="text-[11px] text-stoneText">Coordinate pickup privately—no public contact info</p>
+        </div>
+        <button id="closeChatBtn" type="button" class="w-9 h-9 rounded-full hover:bg-sand flex items-center justify-center text-ink" aria-label="Close messages">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="chatBody" class="flex-1 overflow-y-auto flex flex-col"></div>
+    </div>
+  </div>
+
+  <!-- SAFETY / REPORT MODAL -->
+  <div id="safetyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl animate-fade-up p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-ink" id="safetyModalTitle">Safety &amp; Guidelines</h2>
+        <button id="closeSafetyModal" type="button" class="w-8 h-8 rounded-full hover:bg-sand flex items-center justify-center text-ink" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="safetyModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ---- Constants & Grounded Category Assets ----
+    const CATEGORY_CO2 = {
+      Furniture: 28,
+      Books: 6,
+      Cycles: 45,
+      Kitchen: 12,
+      Music: 19,
+      Lighting: 10,
+      Plants: 5,
+      Toys: 8,
+    };
+
+    const CATEGORY_IMAGES = {
+      Furniture: 'assets/item-3.jpg',
+      Books: 'assets/item-4.jpg',
+      Cycles: 'assets/item-5.jpg',
+      Kitchen: 'assets/item-6.jpg',
+      Music: 'assets/item-7.jpg',
+      Lighting: 'assets/item-8.jpg',
+      Plants: 'assets/item-9.jpg',
+      Toys: 'assets/item-10.jpg',
+    };
+
+    const CATEGORIES = ['All', 'Furniture', 'Books', 'Cycles', 'Kitchen', 'Music', 'Lighting', 'Plants', 'Toys'];
+
+    function getInitialState() {
+      return {
+        view: 'discover',
+        activityTab: 'listings',
+        category: 'All',
+        area: 'All',
+        sort: 'newest',
+        urgentOnly: false,
+        search: '',
+        karma: 120,
+        baseItemsPassed: 14,
+        baseCo2: 142,
+        savedIds: ['item-3'],
+        myRequests: [
+          {
+            id: 'req-init-1',
+            itemId: 'item-2',
+            note: 'Starting a weekend reading shelf for our apartment kids.',
+            slot: 'Sat–Sun, 10am–1pm',
+            status: 'Accepted',
+            createdAt: '2 days ago',
+          },
+        ],
+        items: [
+          {
+            id: 'item-1',
+            title: 'Solid Teak Study Chair with Cane Seat',
+            category: 'Furniture',
+            condition: 'Gently used',
+            area: 'Indiranagar',
+            distance: '1.2 km',
+            pickup: 'Weekdays after 6pm or Sunday morning',
+            urgent: false,
+            co2: 28,
+            image: CATEGORY_IMAGES.Furniture,
+            desc: 'Sturdy teakwood chair with a hand-woven cane seat. Upgraded to an ergonomic desk chair for WFH, so hoping this serves another student or home corner.',
+            giver: 'Ananya R.',
+            giverShares: 12,
+            giverRating: 4.9,
+            giverBadge: 'Trusted Giver',
+            createdOrder: 8,
+            isMine: false,
+            status: 'Available',
+          },
+          {
+            id: 'item-2',
+            title: 'Bundle of 8 Fiction Hardcovers',
+            category: 'Books',
+            condition: 'Like new',
+            area: 'Koramangala',
+            distance: '2.4 km',
+            pickup: 'Sat–Sun, 10am–1pm',
+            urgent: false,
+            co2: 6,
+            image: CATEGORY_IMAGES.Books,
+            desc: 'A mix of contemporary fiction and classics, all kept neatly on a shelf. Would love them to go to someone setting up a home library or hostel reading corner.',
+            giver: 'Vikram K.',
+            giverShares: 19,
+            giverRating: 5.0,
+            giverBadge: 'Book Fairy',
+            createdOrder: 7,
+            isMine: false,
+            status: 'Available',
+          },
+          {
+            id: 'item-3',
+            title: 'Olive City Commuter Bicycle',
+            category: 'Cycles',
+            condition: 'Well loved',
+            area: 'Jayanagar',
+            distance: '3.1 km',
+            pickup: 'Today or tomorrow evening',
+            urgent: true,
+            co2: 45,
+            image: CATEGORY_IMAGES.Cycles,
+            desc: 'Classic single-speed commuter with wicker basket and brown saddle. Brakes were serviced last month; just needs air in the tyres. Moving flats this weekend!',
+            giver: 'Meera S.',
+            giverShares: 7,
+            giverRating: 4.8,
+            giverBadge: 'Quick Handover',
+            createdOrder: 6,
+            isMine: false,
+            status: 'Available',
+          },
+          {
+            id: 'item-4',
+            title: 'Matte Cream Ceramic Dinnerware Set',
+            category: 'Kitchen',
+            condition: 'Like new',
+            area: 'HSR Layout',
+            distance: '2.8 km',
+            pickup: 'Evenings 5pm–8pm',
+            urgent: false,
+            co2: 12,
+            image: CATEGORY_IMAGES.Kitchen,
+            desc: 'Includes 4 plates, 4 bowls, and 2 mugs. No chips or cracks. We combined households and ended up with duplicate sets.',
+            giver: 'Rohan P.',
+            giverShares: 5,
+            giverRating: 4.9,
+            giverBadge: 'Neighbourly',
+            createdOrder: 5,
+            isMine: false,
+            status: 'Available',
+          },
+          {
+            id: 'item-5',
+            title: 'Spruce Acoustic Guitar (6-String)',
+            category: 'Music',
+            condition: 'Gently used',
+            area: 'Malleswaram',
+            distance: '4.5 km',
+            pickup: 'Weekends anytime',
+            urgent: false,
+            co2: 19,
+            image: CATEGORY_IMAGES.Music,
+            desc: 'Warm-sounding beginner-friendly acoustic guitar. Been sitting in the corner for a year—would love it to be someone’s first instrument.',
+            giver: 'Karthik N.',
+            giverShares: 9,
+            giverRating: 5.0,
+            giverBadge: 'Joy Maker',
+            createdOrder: 4,
+            isMine: false,
+            status: 'Available',
+          },
+          {
+            id: 'item-6',
+            title: 'Sage Green Adjustable Desk Lamp',
+            category: 'Lighting',
+            condition: 'Like new',
+            area: 'Whitefield',
+            distance: '6.2 km',
+            pickup: 'Before Friday 7pm',
+            urgent: true,
+            co2: 10,
+            image: CATEGORY_IMAGES.Lighting,
+            desc: 'Clean matte sage metal lamp with warm LED bulb included. Great for a late-night study desk or bedside reading.',
+            giver: 'Divya M.',
+            giverShares: 14,
+            giverRating: 4.9,
+            giverBadge: 'Trusted Giver',
+            createdOrder: 3,
+            isMine: false,
+            status: 'Available',
+          },
+          {
+            id: 'item-7',
+            title: 'Trio of Potted Indoor Plants',
+            category: 'Plants',
+            condition: 'Like new',
+            area: 'JP Nagar',
+            distance: '3.7 km',
+            pickup: 'Morning 8am–11am',
+            urgent: false,
+            co2: 5,
+            image: CATEGORY_IMAGES.Plants,
+            desc: 'Healthy pilea, snake plant, and pothos in natural terracotta pots. Low-maintenance and happy in indirect balcony light.',
+            giver: 'Sana T.',
+            giverShares: 11,
+            giverRating: 4.8,
+            giverBadge: 'Green Thumb',
+            createdOrder: 2,
+            isMine: false,
+            status: 'Available',
+          },
+          {
+            id: 'item-8',
+            title: 'Pastel Wooden Blocks & Toy Train',
+            category: 'Toys',
+            condition: 'Gently used',
+            area: 'Indiranagar',
+            distance: '0.9 km',
+            pickup: 'Afternoons 2pm–5pm',
+            urgent: false,
+            co2: 8,
+            image: CATEGORY_IMAGES.Toys,
+            desc: 'Non-toxic painted beechwood building blocks and pull-along train. Our toddler has outgrown them—ready for a new little builder!',
+            giver: 'Priya D.',
+            giverShares: 16,
+            giverRating: 5.0,
+            giverBadge: 'Family Favourite',
+            createdOrder: 1,
+            isMine: false,
+            status: 'Available',
+          },
+        ],
+        stories: [
+          {
+            id: 'st-1',
+            author: 'Priya D.',
+            area: 'Indiranagar',
+            item: 'Wooden Balance Bike',
+            text: 'Passed on our son’s first bike to a neighbour two streets over. Watching her ride down the lane grinning made my whole week!',
+            co2: 22,
+            likes: 24,
+            liked: false,
+            time: '3 hours ago',
+          },
+          {
+            id: 'st-2',
+            author: 'Arjun M.',
+            area: 'Koramangala',
+            item: 'Ceramic Pour-Over Set',
+            text: 'Huge thanks to Rohan for gifting the dripper and mugs—our first flat in Bengaluru finally feels like home.',
+            co2: 12,
+            likes: 17,
+            liked: true,
+            time: 'Yesterday',
+          },
+          {
+            id: 'st-3',
+            author: 'Lakshmi V.',
+            area: 'Jayanagar',
+            item: 'CBSE Reference Books',
+            text: 'Instead of selling these for scrap, three students from our apartment picked them up for board exams. Feels wonderful to pass things on.',
+            co2: 9,
+            likes: 31,
+            liked: false,
+            time: '2 days ago',
+          },
+        ],
+        threads: [
+          {
+            id: 'th-1',
+            itemId: 'item-2',
+            itemTitle: 'Bundle of 8 Fiction Hardcovers',
+            person: 'Vikram K.',
+            area: 'Koramangala',
+            unread: true,
+            messages: [
+              { from: 'them', text: 'Hi! Loved your note about the kids reading shelf. Happy to pass the bundle to you!', time: '10:14 AM' },
+              { from: 'them', text: 'Does Saturday around 11 AM near 4th Block work?', time: '10:15 AM' },
+            ],
+          },
+          {
+            id: 'th-2',
+            itemId: 'item-3',
+            itemTitle: 'Olive City Commuter Bicycle',
+            person: 'Meera S.',
+            area: 'Jayanagar',
+            unread: true,
+            messages: [
+              { from: 'them', text: 'Hello! Thanks for saving the cycle. Let me know if you want to drop by this evening to check the frame height.', time: 'Yesterday' },
+            ],
+          },
+        ],
+        activeThreadId: 'th-1',
+      };
+    }
+
+    let state = loadState();
+    let impactChartInstance = null;
+    let uploadedPhotoDataUrl = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('takeiteasy_state_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items)) return parsed;
+        }
+      } catch (e) {}
+      return getInitialState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('takeiteasy_state_v1', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // ---- Utilities ----
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-sage text-white' : type === 'warn' ? 'bg-terra text-white' : 'bg-ink text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-full text-sm font-medium shadow-lg flex items-center gap-2 animate-fade-up ${bg}`;
+      el.innerHTML = `<span>${esc(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Link copied to clipboard!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Link copied to clipboard!'); } catch (e) { showToast('Could not copy link', 'warn'); }
+      ta.remove();
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // ---- Navigation ----
+    function switchView(viewName) {
+      state.view = viewName;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'nav-tab px-4 py-1.5 rounded-full text-sm font-medium transition-all bg-white text-ink shadow-sm'
+          : 'nav-tab px-4 py-1.5 rounded-full text-sm font-medium transition-all text-stoneText hover:text-ink';
+      });
+      document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'nav-tab-mobile flex-1 py-1.5 rounded-xl text-xs font-medium bg-sage-soft text-sage'
+          : 'nav-tab-mobile flex-1 py-1.5 rounded-xl text-xs font-medium text-stoneText';
+      });
+
+      if (viewName === 'discover') renderDiscover();
+      if (viewName === 'community') renderStories();
+      if (viewName === 'activity') renderActivity();
+      if (viewName === 'impact') renderImpact();
+      updateHeaderBadges();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      saveState();
+    }
+
+    function updateHeaderBadges() {
+      const unread = state.threads.filter(t => t.unread).length;
+      const badge = document.getElementById('chatUnreadBadge');
+      if (badge) {
+        badge.textContent = unread;
+        badge.classList.toggle('hidden', unread === 0);
+      }
+      const availableCount = state.items.filter(i => i.status === 'Available').length;
+      const elItems = document.getElementById('heroStatItems');
+      const elCo2 = document.getElementById('heroStatCo2');
+      const elKarma = document.getElementById('heroStatKarma');
+      if (elItems) elItems.textContent = availableCount;
+      if (elCo2) elCo2.textContent = `${getTotalCo2()} kg`;
+      if (elKarma) elKarma.textContent = state.karma;
+    }
+
+    function getTotalCo2() {
+      const passedExtra = state.items
+        .filter(i => i.isMine && i.status === 'Passed on')
+        .reduce((sum, i) => sum + (i.co2 || 0), 0);
+      return state.baseCo2 + passedExtra;
+    }
+
+    // ---- Discover Rendering ----
+    function renderCategoryPills() {
+      const wrap = document.getElementById('categoryPills');
+      wrap.innerHTML = CATEGORIES.map(cat => {
+        const active = state.category === cat;
+        return `<button type="button" data-cat="${esc(cat)}" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${active ? 'bg-sage text-white shadow-sm' : 'bg-sand/80 text-stoneText hover:bg-[#E7E2D9] hover:text-ink'}">${esc(cat)}</button>`;
+      }).join('');
+      wrap.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat;
+          renderDiscover();
+          saveState();
+        });
+      });
+    }
+
+    function getFilteredItems() {
+      let list = state.items.filter(i => i.status === 'Available');
+      if (state.category !== 'All') list = list.filter(i => i.category === state.category);
+      if (state.area !== 'All') list = list.filter(i => i.area === state.area);
+      if (state.urgentOnly) list = list.filter(i => i.urgent);
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
+        list = list.filter(i =>
+          i.title.toLowerCase().includes(q) ||
+          i.desc.toLowerCase().includes(q) ||
+          i.area.toLowerCase().includes(q) ||
+          i.category.toLowerCase().includes(q)
+        );
+      }
+      if (state.sort === 'urgent') {
+        list.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || b.createdOrder - a.createdOrder);
+      } else if (state.sort === 'co2') {
+        list.sort((a, b) => b.co2 - a.co2);
+      } else {
+        list.sort((a, b) => b.createdOrder - a.createdOrder);
+      }
+      return list;
+    }
+
+    function renderDiscover() {
+      renderCategoryPills();
+      const urgentBtn = document.getElementById('urgentToggle');
+      if (urgentBtn) {
+        urgentBtn.className = state.urgentOnly
+          ? 'w-full h-full px-3 py-2.5 rounded-xl border border-terra bg-terra-soft text-sm font-semibold text-terra transition-colors flex items-center justify-center gap-1.5'
+          : 'w-full h-full px-3 py-2.5 rounded-xl border border-black/10 bg-white text-sm font-medium text-ink hover:bg-terra-soft hover:border-terra/30 transition-colors flex items-center justify-center gap-1.5';
+      }
+
+      const items = getFilteredItems();
+      const grid = document.getElementById('itemsGrid');
+      const empty = document.getElementById('emptyState');
+      document.getElementById('resultsCount').textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = items.map(item => {
+        const saved = state.savedIds.includes(item.id);
+        const requested = state.myRequests.some(r => r.itemId === item.id);
+        return `
+          <article class="bg-white rounded-2xl border border-black/5 overflow-hidden flex flex-col card-hover shadow-sm">
+            <div class="relative aspect-[4/3] bg-sand overflow-hidden cursor-pointer" data-open-item="${esc(item.id)}">
+              <img src="${item.image}" alt="${esc(item.title)}" class="w-full h-full object-cover" />
+              <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-sage text-white text-[10px] font-bold tracking-wide uppercase shadow-sm">Free</span>
+                ${item.urgent ? `<span class="px-2.5 py-1 rounded-full bg-terra text-white text-[10px] font-bold tracking-wide uppercase shadow-sm flex items-center gap-1">Urgent</span>` : ''}
+              </div>
+              <button type="button" data-save-id="${esc(item.id)}" aria-label="${saved ? 'Remove bookmark' : 'Save item'}" class="save-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow-sm transition-colors">
+                <i data-lucide="heart" class="w-4 h-4 ${saved ? 'fill-terra text-terra' : 'text-stoneText'}"></i>
+              </button>
+              <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white/90 backdrop-blur-sm text-[11px] font-medium text-sage flex items-center gap-1">
+                <i data-lucide="leaf" class="w-3 h-3"></i>~${item.co2} kg CO₂
+              </span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 text-[11px] text-stoneText mb-1">
+                <span class="font-medium text-sage">${esc(item.category)}</span>
+                <span>${esc(item.condition)}</span>
+              </div>
+              <h3 class="text-sm font-bold text-ink leading-snug line-clamp-2 cursor-pointer hover:text-sage transition-colors" data-open-item="${esc(item.id)}">${esc(item.title)}</h3>
+              <p class="text-xs text-stoneText mt-1.5 flex items-center gap-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sage shrink-0"></i>
+                <span class="truncate">${esc(item.area)} · ${esc(item.distance)}</span>
+              </p>
+              <div class="mt-auto pt-3 flex items-center justify-between gap-2 border-t border-black/5 mt-3">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <div class="w-6 h-6 rounded-full bg-sage-soft text-sage text-[10px] font-bold flex items-center justify-center shrink-0">${esc(item.giver.charAt(0))}</div>
+                  <span class="text-xs text-stoneText truncate">${esc(item.giver)}</span>
+                </div>
+                <button type="button" data-open-item="${esc(item.id)}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${item.isMine ? 'bg-sand text-ink' : requested ? 'bg-sage-soft text-sage' : 'bg-sage hover:bg-sage-dark text-white'}">
+                  ${item.isMine ? 'Your item' : requested ? 'Requested ✓' : 'Request'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-open-item]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('.save-btn')) return;
+          openItemModal(el.dataset.openItem);
+        });
+      });
+      grid.querySelectorAll('.save-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleSave(btn.dataset.saveId);
+        });
+      });
+      updateHeaderBadges();
+      refreshIcons();
+    }
+
+    function toggleSave(id) {
+      const idx = state.savedIds.indexOf(id);
+      if (idx >= 0) {
+        state.savedIds.splice(idx, 1);
+        showToast('Removed from saved items', 'info');
+      } else {
+        state.savedIds.push(id);
+        showToast('Saved for later!');
+      }
+      saveState();
+      if (state.view === 'discover') renderDiscover();
+      if (state.view === 'activity') renderActivity();
+    }
+
+    // ---- Item Detail & Request Modal ----
+    function openItemModal(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+      const saved = state.savedIds.includes(item.id);
+      const existingReq = state.myRequests.find(r => r.itemId === item.id);
+
+      const body = document.getElementById('itemModalBody');
+      body.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12">
+          <div class="md:col-span-6 relative bg-sand aspect-[4/3] md:aspect-auto md:min-h-[380px]">
+            <img src="${item.image}" alt="${esc(item.title)}" class="w-full h-full object-cover md:rounded-l-3xl" />
+            <div class="absolute top-4 left-4 flex gap-1.5">
+              <span class="px-3 py-1 rounded-full bg-sage text-white text-xs font-bold uppercase shadow-sm">Free</span>
+              ${item.urgent ? `<span class="px-3 py-1 rounded-full bg-terra text-white text-xs font-bold uppercase shadow-sm">Urgent</span>` : ''}
+            </div>
+          </div>
+          <div class="md:col-span-6 p-6 space-y-4">
+            <div>
+              <div class="flex items-center gap-2 text-xs text-stoneText mb-1">
+                <span class="font-semibold text-sage">${esc(item.category)}</span>
+                <span>·</span>
+                <span>${esc(item.condition)}</span>
+                <span>·</span>
+                <span class="text-sage font-medium">~${item.co2} kg CO₂ saved</span>
+              </div>
+              <h2 class="text-xl font-bold text-ink leading-tight">${esc(item.title)}</h2>
+            </div>
+
+            <p class="text-sm text-stoneText leading-relaxed">${esc(item.desc)}</p>
+
+            <div class="bg-sand/70 rounded-2xl p-3.5 space-y-2 text-xs">
+              <div class="flex items-center gap-2 text-ink">
+                <i data-lucide="map-pin" class="w-4 h-4 text-sage"></i>
+                <span><strong>${esc(item.area)}</strong> (${esc(item.distance)} away)</span>
+              </div>
+              <div class="flex items-center gap-2 text-ink">
+                <i data-lucide="clock" class="w-4 h-4 text-sage"></i>
+                <span>Pickup: ${esc(item.pickup)}</span>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-black/5">
+                <div class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-full bg-sage text-white text-xs font-bold flex items-center justify-center">${esc(item.giver.charAt(0))}</div>
+                  <div>
+                    <p class="font-semibold text-ink">${esc(item.giver)}</p>
+                    <p class="text-[11px] text-stoneText">${item.giverShares} shares · ★ ${item.giverRating}</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-white text-sage text-[11px] font-semibold">${esc(item.giverBadge)}</span>
+              </div>
+            </div>
+
+            ${item.isMine ? `
+              <div class="bg-sage-soft rounded-2xl p-3.5 text-xs text-sage font-medium">
+                You listed this item for free. Manage it or mark it as passed on inside <strong>My Activity</strong>.
+              </div>
+            ` : existingReq ? `
+              <div class="bg-sage-soft rounded-2xl p-4 space-y-2">
+                <p class="text-sm font-semibold text-sage flex items-center gap-1.5"><i data-lucide="check-circle" class="w-4 h-4"></i>Request sent (${esc(existingReq.status)})</p>
+                <p class="text-xs text-ink/80 italic">“${esc(existingReq.note)}”</p>
+                <button id="modalOpenChatBtn" type="button" class="mt-2 w-full py-2 rounded-full bg-sage hover:bg-sage-dark text-white text-xs font-semibold transition-colors">Message ${esc(item.giver)}</button>
+              </div>
+            ` : `
+              <form id="requestForm" class="space-y-3 pt-1">
+                <div>
+                  <label for="reqNote" class="block text-xs font-semibold text-ink mb-1">How will you use or repurpose this? *</label>
+                  <textarea id="reqNote" rows="2" required placeholder="A quick sentence helps the giver pick someone who truly needs it..." class="w-full px-3 py-2 rounded-xl bg-sand/70 border border-transparent focus:border-sage focus:bg-white focus:outline-none text-xs resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-full bg-sage hover:bg-sage-dark text-white text-sm font-semibold shadow-sm transition-colors">Send free request</button>
+              </form>
+            `}
+
+            <div class="flex items-center justify-between pt-2 border-t border-black/5 text-xs">
+              <div class="flex items-center gap-3">
+                <button id="modalSaveBtn" type="button" class="text-stoneText hover:text-ink font-medium flex items-center gap-1">
+                  <i data-lucide="heart" class="w-3.5 h-3.5 ${saved ? 'fill-terra text-terra' : ''}"></i>
+                  ${saved ? 'Saved' : 'Save'}
+                </button>
+                <button id="modalShareBtn" type="button" class="text-stoneText hover:text-ink font-medium flex items-center gap-1">
+                  <i data-lucide="share-2" class="w-3.5 h-3.5"></i>Share
+                </button>
+              </div>
+              <button id="modalReportBtn" type="button" class="text-stoneText hover:text-terra font-medium flex items-center gap-1">
+                <i data-lucide="flag" class="w-3.5 h-3.5"></i>Report
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('itemModal').classList.remove('hidden');
+      refreshIcons();
+
+      const reqForm = document.getElementById('requestForm');
+      if (reqForm) {
+        reqForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const note = document.getElementById('reqNote').value.trim();
+          if (!note) return;
+          state.myRequests.unshift({
+            id: 'req-' + Date.now(),
+            itemId: item.id,
+            note,
+            slot: item.pickup,
+            status: 'Pending',
+            createdAt: 'Just now',
+          });
+          // Create or append chat thread
+          let thread = state.threads.find(t => t.itemId === item.id);
+          if (!thread) {
+            thread = {
+              id: 'th-' + Date.now(),
+              itemId: item.id,
+              itemTitle: item.title,
+              person: item.giver,
+              area: item.area,
+              unread: false,
+              messages: [{ from: 'me', text: `Hi ${item.giver}! I requested your ${item.title}: "${note}"`, time: 'Now' }],
+            };
+            state.threads.unshift(thread);
+          } else {
+            thread.messages.push({ from: 'me', text: `Hi! Following up: "${note}"`, time: 'Now' });
+          }
+          state.activeThreadId = thread.id;
+          state.karma += 10;
+          saveState();
+          document.getElementById('itemModal').classList.add('hidden');
+          showToast(`Request sent to ${item.giver}! (+10 karma)`);
+          renderDiscover();
+        });
+      }
+
+      const modalOpenChat = document.getElementById('modalOpenChatBtn');
+      if (modalOpenChat) {
+        modalOpenChat.addEventListener('click', () => {
+          const th = state.threads.find(t => t.itemId === item.id);
+          if (th) state.activeThreadId = th.id;
+          document.getElementById('itemModal').classList.add('hidden');
+          openChatDrawer();
+        });
+      }
+
+      document.getElementById('modalSaveBtn').addEventListener('click', () => {
+        toggleSave(item.id);
+        openItemModal(item.id);
+      });
+      document.getElementById('modalShareBtn').addEventListener('click', () => {
+        copyText(`Free on takeiteasy: ${item.title} in ${item.area} (~${item.co2} kg CO₂ saved)`);
+      });
+      document.getElementById('modalReportBtn').addEventListener('click', () => {
+        document.getElementById('itemModal').classList.add('hidden');
+        openReportModal(item.title);
+      });
+    }
+
+    // ---- Give Item Modal ----
+    function openGiveModal() {
+      document.getElementById('giveModal').classList.remove('hidden');
+      updateGiveCo2Preview();
+      refreshIcons();
+    }
+
+    function updateGiveCo2Preview() {
+      const cat = document.getElementById('giveCategory').value;
+      document.getElementById('giveCo2Preview').textContent = `${CATEGORY_CO2[cat] || 10} kg`;
+    }
+
+    // ---- Community Stories ----
+    function renderStories() {
+      const list = document.getElementById('storiesList');
+      list.innerHTML = state.stories.map(st => `
+        <article class="bg-white rounded-2xl p-5 border border-black/5 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-sage-soft text-sage font-bold text-sm flex items-center justify-center shrink-0">${esc(st.author.charAt(0))}</div>
+              <div>
+                <p class="text-sm font-semibold text-ink">${esc(st.author)} <span class="font-normal text-stoneText">· ${esc(st.area)}</span></p>
+                <p class="text-xs text-stoneText">${esc(st.time)} · Passed on <strong>${esc(st.item)}</strong></p>
+              </div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-sage-soft text-sage text-[11px] font-semibold shrink-0">~${st.co2} kg CO₂</span>
+          </div>
+          <p class="text-sm text-ink/90 mt-3 leading-relaxed">${esc(st.text)}</p>
+          <div class="mt-3 pt-3 border-t border-black/5 flex items-center gap-4">
+            <button type="button" data-like-story="${esc(st.id)}" class="like-story-btn inline-flex items-center gap-1.5 text-xs font-semibold transition-colors ${st.liked ? 'text-terra' : 'text-stoneText hover:text-terra'}">
+              <i data-lucide="heart" class="w-4 h-4 ${st.liked ? 'fill-terra text-terra' : ''}"></i>
+              <span>${st.likes} ${st.likes === 1 ? 'thank' : 'thanks'}</span>
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      list.querySelectorAll('.like-story-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = state.stories.find(s => s.id === btn.dataset.likeStory);
+          if (!st) return;
+          st.liked = !st.liked;
+          st.likes += st.liked ? 1 : -1;
+          saveState();
+          renderStories();
+        });
+      });
+      refreshIcons();
+    }
+
+    // ---- Activity View ----
+    function renderActivity() {
+      document.querySelectorAll('.act-tab').forEach(btn => {
+        const active = btn.dataset.acttab === state.activityTab;
+        btn.className = active
+          ? 'act-tab px-4 py-1.5 rounded-full text-sm font-medium bg-white text-ink shadow-sm'
+          : 'act-tab px-4 py-1.5 rounded-full text-sm font-medium text-stoneText hover:text-ink';
+      });
+
+      const container = document.getElementById('activityContent');
+      if (state.activityTab === 'listings') {
+        const mine = state.items.filter(i => i.isMine);
+        if (mine.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-3xl p-10 border border-black/5 text-center">
+              <div class="w-12 h-12 rounded-2xl bg-sage-soft text-sage flex items-center justify-center mx-auto mb-3"><i data-lucide="gift" class="w-6 h-6"></i></div>
+              <h3 class="text-base font-bold text-ink">You haven’t listed anything yet</h3>
+              <p class="text-sm text-stoneText mt-1">Pass along one unused item today and earn +50 karma.</p>
+              <button id="emptyGiveBtn" type="button" class="mt-4 px-5 py-2.5 rounded-full bg-sage hover:bg-sage-dark text-white text-sm font-semibold">Give an item</button>
+            </div>
+          `;
+          document.getElementById('emptyGiveBtn').addEventListener('click', openGiveModal);
+          refreshIcons();
+          return;
+        }
+        container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${mine.map(item => `
+          <div class="bg-white rounded-2xl p-4 border border-black/5 shadow-sm flex gap-4">
+            <img src="${item.image}" alt="${esc(item.title)}" class="w-24 h-24 rounded-xl object-cover shrink-0 bg-sand" />
+            <div class="flex-1 min-w-0 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.status === 'Passed on' ? 'bg-sage text-white' : 'bg-sage-soft text-sage'}">${esc(item.status)}</span>
+                  <span class="text-[11px] text-stoneText">~${item.co2} kg CO₂</span>
+                </div>
+                <h3 class="text-sm font-bold text-ink mt-1 truncate">${esc(item.title)}</h3>
+                <p class="text-xs text-stoneText">${esc(item.area)} · ${esc(item.pickup)}</p>
+              </div>
+              <div class="flex items-center gap-2 mt-2">
+                ${item.status === 'Available' ? `<button type="button" data-mark-passed="${esc(item.id)}" class="mark-passed-btn px-3 py-1 rounded-full bg-sage hover:bg-sage-dark text-white text-xs font-semibold">Mark passed on</button>` : ''}
+                <button type="button" data-del-item="${esc(item.id)}" class="del-item-btn px-3 py-1 rounded-full bg-sand hover:bg-terra-soft text-stoneText hover:text-terra text-xs font-medium">Remove</button>
+              </div>
+            </div>
+          </div>
+        `).join('')}</div>`;
+        container.querySelectorAll('.mark-passed-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = state.items.find(i => i.id === btn.dataset.markPassed);
+            if (!it) return;
+            it.status = 'Passed on';
+            state.baseItemsPassed += 1;
+            state.karma += 50;
+            if (window.confetti) window.confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+            saveState();
+            showToast(`Wonderful! Saved ~${it.co2} kg CO₂ (+50 karma)`);
+            renderActivity();
+            updateHeaderBadges();
+          });
+        });
+        container.querySelectorAll('.del-item-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.items = state.items.filter(i => i.id !== btn.dataset.delItem);
+            saveState();
+            showToast('Listing removed', 'info');
+            renderActivity();
+            updateHeaderBadges();
+          });
+        });
+      } else if (state.activityTab === 'requests') {
+        if (state.myRequests.length === 0) {
+          container.innerHTML = `<div class="bg-white rounded-3xl p-10 border border-black/5 text-center text-sm text-stoneText">No requests yet. Browse Discover to ask for something useful!</div>`;
+        } else {
+          container.innerHTML = `<div class="space-y-3">${state.myRequests.map(req => {
+            const item = state.items.find(i => i.id === req.itemId);
+            if (!item) return '';
+            return `
+              <div class="bg-white rounded-2xl p-4 border border-black/5 shadow-sm flex flex-col sm:flex-row sm:items-center gap-4">
+                <img src="${item.image}" alt="${esc(item.title)}" class="w-20 h-20 rounded-xl object-cover shrink-0 bg-sand" />
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${req.status === 'Accepted' ? 'bg-sage text-white' : 'bg-amber-100 text-amber-800'}">${esc(req.status)}</span>
+                    <span class="text-xs text-stoneText">${esc(req.createdAt)}</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-ink mt-1">${esc(item.title)}</h3>
+                  <p class="text-xs text-stoneText mt-0.5">From ${esc(item.giver)} · ${esc(item.area)}</p>
+                  <p class="text-xs text-ink/80 mt-1 italic">“${esc(req.note)}”</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" data-msg-item="${esc(item.id)}" class="msg-item-btn px-3.5 py-1.5 rounded-full bg-sage text-white text-xs font-semibold hover:bg-sage-dark">Message</button>
+                  <button type="button" data-cancel-req="${esc(req.id)}" class="cancel-req-btn px-3.5 py-1.5 rounded-full bg-sand text-stoneText text-xs font-medium hover:text-terra">Cancel</button>
+                </div>
+              </div>
+            `;
+          }).join('')}</div>`;
+          container.querySelectorAll('.msg-item-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const th = state.threads.find(t => t.itemId === btn.dataset.msgItem);
+              if (th) state.activeThreadId = th.id;
+              openChatDrawer();
+            });
+          });
+          container.querySelectorAll('.cancel-req-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.myRequests = state.myRequests.filter(r => r.id !== btn.dataset.cancelReq);
+              saveState();
+              showToast('Request cancelled', 'info');
+              renderActivity();
+            });
+          });
+        }
+      } else {
+        const savedItems = state.items.filter(i => state.savedIds.includes(i.id));
+        if (savedItems.length === 0) {
+          container.innerHTML = `<div class="bg-white rounded-3xl p-10 border border-black/5 text-center text-sm text-stoneText">No saved items yet. Tap the heart icon on any listing to save it here.</div>`;
+        } else {
+          container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${savedItems.map(item => `
+            <div class="bg-white rounded-2xl border border-black/5 overflow-hidden shadow-sm">
+              <img src="${item.image}" alt="${esc(item.title)}" class="w-full h-40 object-cover bg-sand" />
+              <div class="p-4">
+                <h3 class="text-sm font-bold text-ink truncate">${esc(item.title)}</h3>
+                <p class="text-xs text-stoneText mt-0.5">${esc(item.area)} · ~${item.co2} kg CO₂</p>
+                <div class="flex items-center gap-2 mt-3">
+                  <button type="button" data-open-saved="${esc(item.id)}" class="flex-1 py-1.5 rounded-full bg-sage text-white text-xs font-semibold hover:bg-sage-dark">View</button>
+                  <button type="button" data-unsave="${esc(item.id)}" class="px-3 py-1.5 rounded-full bg-sand text-stoneText text-xs font-medium hover:text-terra">Remove</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}</div>`;
+          container.querySelectorAll('[data-open-saved]').forEach(btn => btn.addEventListener('click', () => openItemModal(btn.dataset.openSaved)));
+          container.querySelectorAll('[data-unsave]').forEach(btn => btn.addEventListener('click', () => toggleSave(btn.dataset.unsave)));
+        }
+      }
+      refreshIcons();
+    }
+
+    // ---- Impact View ----
+    function renderImpact() {
+      const totalCo2 = getTotalCo2();
+      document.getElementById('impactTotalCo2').textContent = `${totalCo2} kg`;
+      document.getElementById('impactItemsShared').textContent = state.baseItemsPassed;
+      document.getElementById('impactKarma').textContent = state.karma;
+
+      const badges = [
+        { name: 'First Request', desc: 'Asked a neighbour for an unused item', unlocked: state.myRequests.length >= 1, icon: 'hand-heart' },
+        { name: 'First Giveaway', desc: 'Listed your first free item on takeiteasy', unlocked: state.items.some(i => i.isMine), icon: 'gift' },
+        { name: 'Zero-Waste Starter', desc: 'Earned 100+ community karma points', unlocked: state.karma >= 100, icon: 'award' },
+        { name: 'Planet Helper', desc: 'Saved 150 kg+ of CO₂ from landfills', unlocked: totalCo2 >= 150, icon: 'globe' },
+      ];
+      document.getElementById('badgesList').innerHTML = badges.map(b => `
+        <div class="flex items-center gap-3 p-3 rounded-xl ${b.unlocked ? 'bg-sage-soft/80 border border-sage/15' : 'bg-sand/60 opacity-65'}">
+          <div class="w-10 h-10 rounded-xl ${b.unlocked ? 'bg-sage text-white' : 'bg-white text-stoneText'} flex items-center justify-center shrink-0">
+            <i data-lucide="${b.icon}" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-semibold text-ink">${esc(b.name)}</p>
+            <p class="text-xs text-stoneText">${esc(b.desc)}</p>
+          </div>
+          <span class="text-[10px] font-bold uppercase ${b.unlocked ? 'text-sage' : 'text-stoneText'}">${b.unlocked ? 'Unlocked' : 'Locked'}</span>
+        </div>
+      `).join('');
+
+      // Compute CO2 by category across catalog + passed
+      const catTotals = {};
+      Object.keys(CATEGORY_CO2).forEach(k => { catTotals[k] = 0; });
+      state.items.forEach(i => {
+        catTotals[i.category] = (catTotals[i.category] || 0) + (i.co2 || 0);
+      });
+
+      const canvas = document.getElementById('impactChart');
+      if (canvas && window.Chart) {
+        if (impactChartInstance) impactChartInstance.destroy();
+        impactChartInstance = new window.Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: Object.keys(catTotals),
+            datasets: [{
+              label: 'Est. CO₂ avoided (kg)',
+              data: Object.values(catTotals),
+              backgroundColor: '#2F5D50',
+              hoverBackgroundColor: '#C86D51',
+              borderRadius: 8,
+              borderSkipped: false,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: { label: (ctx) => `${ctx.parsed.y} kg CO₂ saved` },
+              },
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#5F6660', font: { size: 11 } } },
+              y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: '#5F6660', font: { size: 11 } } },
+            },
+          },
+        });
+      }
+      refreshIcons();
+    }
+
+    // ---- Chat Drawer ----
+    function openChatDrawer() {
+      document.getElementById('chatDrawer').classList.remove('hidden');
+      renderChatBody();
+    }
+
+    function renderChatBody() {
+      const body = document.getElementById('chatBody');
+      if (state.threads.length === 0) {
+        body.innerHTML = `<div class="p-8 text-center text-sm text-stoneText">No conversations yet. Request an item to start chatting!</div>`;
+        return;
+      }
+      let active = state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
+      state.activeThreadId = active.id;
+      active.unread = false;
+      updateHeaderBadges();
+      saveState();
+
+      body.innerHTML = `
+        <div class="flex gap-2 overflow-x-auto no-scrollbar px-4 py-3 border-b border-black/5 bg-sand/40">
+          ${state.threads.map(t => `
+            <button type="button" data-thread-id="${esc(t.id)}" class="thread-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors ${t.id === active.id ? 'bg-sage text-white' : 'bg-white text-ink border border-black/5'}">
+              <span>${esc(t.person)}</span>
+              ${t.unread ? `<span class="w-1.5 h-1.5 rounded-full bg-terra"></span>` : ''}
+            </button>
+          `).join('')}
+        </div>
+        <div class="px-4 py-2.5 border-b border-black/5 bg-cream/60 flex items-center justify-between">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-ink truncate">${esc(active.itemTitle)}</p>
+            <p class="text-[11px] text-stoneText">${esc(active.person)} · ${esc(active.area)}</p>
+          </div>
+          <button id="sharePhoneBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-black/10 text-[11px] font-semibold text-sage hover:bg-sage-soft transition-colors">Share number</button>
+        </div>
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-cream/40">
+          ${active.messages.map(m => `
+            <div class="flex ${m.from === 'me' ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[80%] px-3.5 py-2 rounded-2xl text-xs leading-relaxed ${m.from === 'me' ? 'bg-sage text-white rounded-br-sm' : 'bg-white text-ink border border-black/5 rounded-bl-sm'}">
+                <p>${esc(m.text)}</p>
+                <p class="text-[10px] mt-1 ${m.from === 'me' ? 'text-white/70' : 'text-stoneText'}">${esc(m.time)}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <form id="chatSendForm" class="p-3 border-t border-black/5 bg-white flex items-center gap-2">
+          <input id="chatMsgInput" type="text" required placeholder="Suggest a pickup time..." class="flex-1 px-3.5 py-2 rounded-full bg-sand/70 border border-transparent focus:border-sage focus:bg-white focus:outline-none text-xs" />
+          <button type="submit" class="w-9 h-9 rounded-full bg-sage hover:bg-sage-dark text-white flex items-center justify-center shrink-0" aria-label="Send message">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      `;
+
+      body.querySelectorAll('.thread-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeThreadId = btn.dataset.threadId;
+          renderChatBody();
+        });
+      });
+
+      const msgBox = document.getElementById('chatMessages');
+      if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+
+      document.getElementById('sharePhoneBtn').addEventListener('click', () => {
+        active.messages.push({ from: 'me', text: 'Shared contact privately (demo): +91 98XXX XXXXX for easy pickup coordination.', time: 'Now' });
+        saveState();
+        renderChatBody();
+      });
+
+      document.getElementById('chatSendForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('chatMsgInput');
+        const txt = input.value.trim();
+        if (!txt) return;
+        active.messages.push({ from: 'me', text: txt, time: 'Now' });
+        saveState();
+        renderChatBody();
+      });
+      refreshIcons();
+    }
+
+    // ---- Safety & Report Modal ----
+    function openSafetyGuidelines() {
+      document.getElementById('safetyModalTitle').textContent = 'Safety & Community Guidelines';
+      document.getElementById('safetyModalContent').innerHTML = `
+        <ul class="space-y-2.5 text-sm text-stoneText">
+          <li class="flex gap-2"><span class="text-sage font-bold">•</span><span><strong>Always free.</strong> Never pay money, deposits, or delivery fees to anyone claiming an item is free.</span></li>
+          <li class="flex gap-2"><span class="text-sage font-bold">•</span><span><strong>Meet safely.</strong> Prefer apartment lobbies, building gates, or well-lit public spots during daytime.</span></li>
+          <li class="flex gap-2"><span class="text-sage font-bold">•</span><span><strong>Share intent, not private data.</strong> Keep your phone number private until both sides agree on pickup.</span></li>
+        </ul>
+        <button id="safetyDoneBtn" type="button" class="mt-5 w-full py-2.5 rounded-full bg-sage text-white text-sm font-semibold hover:bg-sage-dark">Got it</button>
+      `;
+      document.getElementById('safetyModal').classList.remove('hidden');
+      document.getElementById('safetyDoneBtn').addEventListener('click', () => document.getElementById('safetyModal').classList.add('hidden'));
+    }
+
+    function openReportModal(itemTitle) {
+      document.getElementById('safetyModalTitle').textContent = 'Report this listing';
+      document.getElementById('safetyModalContent').innerHTML = `
+        <form id="reportForm" class="space-y-3">
+          <p class="text-xs text-stoneText">Flagging <strong>${esc(itemTitle)}</strong> for review by the takeiteasy community team.</p>
+          <select id="reportReason" class="w-full px-3.5 py-2 rounded-xl bg-sand/70 text-sm focus:outline-none">
+            <option>Asking for money / selling instead of giving</option>
+            <option>Suspicious or spam account</option>
+            <option>Inappropriate or unsafe item</option>
+            <option>Wrong location / misleading info</option>
+          </select>
+          <textarea id="reportNote" rows="2" placeholder="Optional details..." class="w-full px-3.5 py-2 rounded-xl bg-sand/70 text-sm focus:outline-none resize-none"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-full bg-terra hover:opacity-95 text-white text-sm font-semibold">Submit report</button>
+        </form>
+      `;
+      document.getElementById('safetyModal').classList.remove('hidden');
+      document.getElementById('reportForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        document.getElementById('safetyModal').classList.add('hidden');
+        showToast('Report submitted. Thank you for keeping takeiteasy safe!');
+      });
+    }
+
+    // ---- Event Wiring ----
+    function initEvents() {
+      document.getElementById('brandBtn').addEventListener('click', () => switchView('discover'));
+      document.querySelectorAll('.nav-tab, .nav-tab-mobile').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.nav));
+      });
+      document.querySelectorAll('.act-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activityTab = btn.dataset.acttab;
+          renderActivity();
+          saveState();
+        });
+      });
+
+      document.getElementById('openGiveBtn').addEventListener('click', openGiveModal);
+      document.getElementById('heroGiveBtn').addEventListener('click', openGiveModal);
+      document.getElementById('heroBrowseBtn').addEventListener('click', () => {
+        document.getElementById('catalogAnchor').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderDiscover();
+      });
+      document.getElementById('areaFilter').addEventListener('change', (e) => {
+        state.area = e.target.value;
+        renderDiscover();
+      });
+      document.getElementById('sortFilter').addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        renderDiscover();
+      });
+      document.getElementById('urgentToggle').addEventListener('click', () => {
+        state.urgentOnly = !state.urgentOnly;
+        renderDiscover();
+      });
+      document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+        state.category = 'All';
+        state.area = 'All';
+        state.search = '';
+        state.urgentOnly = false;
+        document.getElementById('searchInput').value = '';
+        document.getElementById('areaFilter').value = 'All';
+        renderDiscover();
+      });
+
+      // Modals close
+      document.getElementById('closeItemModal').addEventListener('click', () => document.getElementById('itemModal').classList.add('hidden'));
+      document.getElementById('closeGiveModal').addEventListener('click', () => document.getElementById('giveModal').classList.add('hidden'));
+      document.getElementById('closeChatBtn').addEventListener('click', () => document.getElementById('chatDrawer').classList.add('hidden'));
+      document.getElementById('closeSafetyModal').addEventListener('click', () => document.getElementById('safetyModal').classList.add('hidden'));
+      document.getElementById('openChatBtn').addEventListener('click', openChatDrawer);
+
+      ['itemModal', 'giveModal', 'chatDrawer', 'safetyModal'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('click', (e) => {
+          if (e.target === el) el.classList.add('hidden');
+        });
+      });
+
+      // Give form
+      document.getElementById('giveCategory').addEventListener('change', updateGiveCo2Preview);
+      document.getElementById('givePhotoInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          uploadedPhotoDataUrl = ev.target.result;
+          const prev = document.getElementById('givePhotoPreview');
+          prev.src = uploadedPhotoDataUrl;
+          prev.classList.remove('hidden');
+          document.getElementById('givePhotoName').textContent = file.name;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('giveForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('giveTitle').value.trim();
+        const category = document.getElementById('giveCategory').value;
+        const condition = document.getElementById('giveCondition').value;
+        const area = document.getElementById('giveArea').value;
+        const pickup = document.getElementById('givePickup').value.trim();
+        const desc = document.getElementById('giveDesc').value.trim();
+        const urgent = document.getElementById('giveUrgent').checked;
+        if (!title || !pickup || !desc) return;
+
+        const maxOrder = state.items.reduce((m, i) => Math.max(m, i.createdOrder || 0), 0);
+        const newItem = {
+          id: 'item-' + Date.now(),
+          title,
+          category,
+          condition,
+          area,
+          distance: '0.2 km',
+          pickup,
+          urgent,
+          co2: CATEGORY_CO2[category] || 10,
+          image: uploadedPhotoDataUrl || CATEGORY_IMAGES[category],
+          desc,
+          giver: 'You',
+          giverShares: state.baseItemsPassed,
+          giverRating: 5.0,
+          giverBadge: 'Community Member',
+          createdOrder: maxOrder + 1,
+          isMine: true,
+          status: 'Available',
+        };
+        state.items.unshift(newItem);
+        state.karma += 50;
+        uploadedPhotoDataUrl = null;
+        document.getElementById('giveForm').reset();
+        document.getElementById('givePhotoPreview').classList.add('hidden');
+        document.getElementById('givePhotoName').textContent = 'Uses matching category photo if none selected';
+        document.getElementById('giveModal').classList.add('hidden');
+        if (window.confetti) window.confetti({ particleCount: 55, spread: 55, origin: { y: 0.7 } });
+        saveState();
+        showToast(`"${title}" is now live for free! (+50 karma)`);
+        state.category = 'All';
+        switchView('discover');
+      });
+
+      // Story form
+      document.getElementById('storyForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const item = document.getElementById('storyItemInput').value.trim();
+        const area = document.getElementById('storyAreaInput').value.trim();
+        const text = document.getElementById('storyTextInput').value.trim();
+        if (!item || !area || !text) return;
+        state.stories.unshift({
+          id: 'st-' + Date.now(),
+          author: 'You',
+          area,
+          item,
+          text,
+          co2: 10,
+          likes: 1,
+          liked: true,
+          time: 'Just now',
+        });
+        state.karma += 15;
+        document.getElementById('storyForm').reset();
+        saveState();
+        showToast('Story shared with the neighbourhood! (+15 karma)');
+        renderStories();
+        updateHeaderBadges();
+      });
+
+      document.getElementById('footerSafetyBtn').addEventListener('click', openSafetyGuidelines);
+      document.getElementById('footerResetBtn').addEventListener('click', () => {
+        state = getInitialState();
+        try { localStorage.removeItem('takeiteasy_state_v1'); } catch (e) {}
+        document.getElementById('searchInput').value = '';
+        document.getElementById('areaFilter').value = 'All';
+        document.getElementById('sortFilter').value = 'newest';
+        switchView('discover');
+        showToast('Demo data reset', 'info');
+      });
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      document.getElementById('areaFilter').value = state.area;
+      document.getElementById('sortFilter').value = state.sort;
+      document.getElementById('searchInput').value = state.search;
+      renderDiscover();
+      refreshIcons();
+    });
+  </script>
+</body>
+</html>
